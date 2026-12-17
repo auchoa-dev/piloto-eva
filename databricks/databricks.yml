@@ -1,0 +1,32 @@
+# Databricks Asset Bundle do piloto-eva: infraestrutura e (próximo passo) o job bronze/silver/gold.
+#   databricks bundle validate
+#   databricks bundle deploy
+#
+# ponytail: o catálogo eva é criado uma vez fora do bundle (bundles não gerenciam catálogos).
+# Na Free Edition, `databricks catalogs create` falha (exige storage root); use SQL ou a UI:
+#   CREATE CATALOG IF NOT EXISTS eva;
+
+bundle:
+  name: piloto_eva
+
+resources:
+  schemas:
+    landing:
+      catalog_name: eva
+      name: landing
+      comment: Arquivos brutos dos sistemas de origem (simulador ERP/MES)
+
+  volumes:
+    raw:
+      catalog_name: eva
+      schema_name: ${resources.schemas.landing.name}  # referência garante schema antes do volume
+      name: raw
+      volume_type: MANAGED
+      comment: Landing dos arquivos CSV (ERP) e JSON Lines (MES), organizados por sistema/entidade/data
+
+targets:
+  # ponytail: sem mode development, que prefixaria o schema (dev_<user>_landing) e mudaria o caminho do Volume.
+  dev:
+    default: true
+    workspace:
+      host: https://dbc-04f5869a-cf93.cloud.databricks.com
